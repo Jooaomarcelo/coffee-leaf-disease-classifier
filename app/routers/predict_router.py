@@ -11,7 +11,7 @@ async def predict(
     method: str = Query(
         DEFAULT_SEGMENTATION,
         enum=["opencv", "rembg"],
-        description="Background removal method to use: 'opencv' (lightweight) or 'rembg' (AI-based)"
+        description="Background removal method to use: 'opencv' (GrabCut) or 'rembg' (U^2-Net)"
     )
 ):
     """

@@ -55,6 +55,6 @@ def test_prediction():
                 print(json.dumps(response.json(), indent=2, ensure_ascii=False))
             else:
                 print(f"Error: {response.text}")
-
+                
 if __name__ == "__main__":
     test_prediction()
