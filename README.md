@@ -15,6 +15,18 @@ FastAPI backend that receives coffee leaf images, performs background removal, a
 - Scikit-Learn (Logistic Regression classification)
 - OpenCV / Rembg (Background removal & preprocessing)
 
+## Configuration
+The project is configured using environment variables. A template is provided in `.env.example`.
+Copy it to `.env` to customize settings:
+```bash
+cp .env.example .env
+```
+Key variables:
+- `APP_ENV`: environment ('development' for auto-reload, 'production' for optimal serving)
+- `HOST`: host address to bind the server (default: `0.0.0.0`)
+- `PORT`: port to listen on (default: `8000`)
+- `DEFAULT_SEGMENTATION`: default background removal method (`rembg` or `opencv`)
+
 ## How to Run
 1. Install dependencies:
    ```bash
@@ -26,5 +38,10 @@ FastAPI backend that receives coffee leaf images, performs background removal, a
    ```
 3. Run the API:
    ```bash
+   uv run python run.py
+   ```
+   Alternatively, you can run uvicorn directly:
+   ```bash
    uv run uvicorn app.main:app --reload
    ```
+
