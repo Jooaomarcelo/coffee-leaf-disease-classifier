@@ -51,8 +51,55 @@ class PredictController:
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Inference error: {str(e)}")
             
+        # Decision-making logic
+        primary_class = list(probabilities.keys())[0]
+        primary_probability = probabilities[primary_class]
+        
+        # Calculate total disease probability (all classes except "Saudável")
+        disease_probabilities = {k: v for k, v in probabilities.items() if k != "Saudável"}
+        total_disease_prob = sum(disease_probabilities.values())
+        
+        classification = primary_class
+        confidence_status = "Alta Confiança"
+        alert_warning = None
+        suggestion = f"Folha identificada como {primary_class}."
+        
+        if primary_class == "Saudável":
+            if primary_probability >= 0.85:
+                confidence_status = "Alta Confiança"
+                alert_warning = None
+                suggestion = "Nenhuma ação necessária. A folha aparenta estar saudável."
+            else:
+                confidence_status = "Baixa Confiança (Suspeita de Patologia)"
+                # Find the most likely disease from the remaining classes
+                sorted_diseases = sorted(disease_probabilities.items(), key=lambda x: x[1], reverse=True)
+                primary_suspected_disease = sorted_diseases[0][0]
+                primary_suspected_prob = sorted_diseases[0][1]
+                
+                classification = "Saudável (Suspeita de Doença)"
+                alert_warning = (
+                    f"Atenção: Embora classificada como Saudável, há uma probabilidade cumulativa de "
+                    f"{total_disease_prob * 100:.2f}% de presença de patologias."
+                )
+                suggestion = (
+                    f"Recomenda-se monitorar de perto ou inspecionar manualmente a folha para "
+                    f"a suspeita de {primary_suspected_disease} ({primary_suspected_prob * 100:.2f}% de probabilidade)."
+                )
+        else:
+            confidence_status = "Confirmada"
+            alert_warning = f"A folha foi identificada com a patologia {primary_class} com {primary_probability * 100:.2f}% de probabilidade."
+            suggestion = f"Aplicação recomendada de tratamento ou manejo agrícola específico para controle de {primary_class}."
+            
+        decision = {
+            "classification": classification,
+            "confidence_status": confidence_status,
+            "alert_warning": alert_warning,
+            "suggestion": suggestion
+        }
+            
         return {
             "success": True,
             "segmentation_method_used": method,
-            "probabilities": probabilities
+            "probabilities": probabilities,
+            "decision": decision
         }
